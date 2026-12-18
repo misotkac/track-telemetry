@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   root: "src",
-  publicDir: false,
+  publicDir: "../public",
   server: {
     fs: {
       // allow fetching data/*.json from the repo root during dev

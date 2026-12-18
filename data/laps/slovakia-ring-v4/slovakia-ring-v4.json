@@ -1,9 +1,0 @@
-{
-  "id": "slovakia-ring-v4",
-  "name": "Slovakia Ring",
-  "location": "Orechová Potôň, Slovensko",
-  "length_m": 5922,
-  "corners_count": 16,
-  "data_version": 4,
-  "sources": ["youtube_ocr_derived"]
-}

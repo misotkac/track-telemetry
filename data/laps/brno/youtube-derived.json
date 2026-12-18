@@ -1,0 +1,89 @@
+[
+  {
+    "id": "brno-demo-01",
+    "track_id": "brno",
+    "car_label": "Porsche 911 GT3",
+    "lap_time_s": 132.4,
+    "source_type": "youtube_ocr_derived",
+    "confidence": "low",
+    "verified": false,
+    "corners": [
+      { "id": "T1", "speed_kmh": 128, "g": 2.5 },
+      { "id": "T2", "speed_kmh": 106, "g": 2.9 },
+      { "id": "T3", "speed_kmh": 139, "g": 2.1 },
+      { "id": "T4", "speed_kmh": 92, "g": 3.2 },
+      { "id": "T5", "speed_kmh": 121, "g": 2.6 },
+      { "id": "T6", "speed_kmh": 147, "g": 1.8 },
+      { "id": "T7", "speed_kmh": 84, "g": 3.4 },
+      { "id": "T8", "speed_kmh": 115, "g": 2.8 },
+      { "id": "T9", "speed_kmh": 133, "g": 2.3 },
+      { "id": "T10", "speed_kmh": 97, "g": 3.0 },
+      { "id": "T11", "speed_kmh": 125, "g": 2.6 },
+      { "id": "T12", "speed_kmh": 143, "g": 1.9 },
+      { "id": "T13", "speed_kmh": 90, "g": 3.3 },
+      { "id": "T14", "speed_kmh": 112, "g": 2.8 }
+    ],
+    "speedTraps": [
+      { "id": "ST1", "speed_kmh": 264 },
+      { "id": "ST2", "speed_kmh": 236 }
+    ]
+  },
+  {
+    "id": "brno-demo-02",
+    "track_id": "brno",
+    "car_label": "BMW M3 Competition",
+    "lap_time_s": 139.8,
+    "source_type": "youtube_ocr_derived",
+    "confidence": "low",
+    "verified": false,
+    "corners": [
+      { "id": "T1", "speed_kmh": 118, "g": 2.2 },
+      { "id": "T2", "speed_kmh": 97, "g": 2.6 },
+      { "id": "T3", "speed_kmh": 128, "g": 1.9 },
+      { "id": "T4", "speed_kmh": 84, "g": 2.9 },
+      { "id": "T5", "speed_kmh": 111, "g": 2.3 },
+      { "id": "T6", "speed_kmh": 136, "g": 1.6 },
+      { "id": "T7", "speed_kmh": 76, "g": 3.1 },
+      { "id": "T8", "speed_kmh": 105, "g": 2.5 },
+      { "id": "T9", "speed_kmh": 122, "g": 2.1 },
+      { "id": "T10", "speed_kmh": 89, "g": 2.8 },
+      { "id": "T11", "speed_kmh": 115, "g": 2.4 },
+      { "id": "T12", "speed_kmh": 132, "g": 1.7 },
+      { "id": "T13", "speed_kmh": 82, "g": 3.0 },
+      { "id": "T14", "speed_kmh": 103, "g": 2.6 }
+    ],
+    "speedTraps": [
+      { "id": "ST1", "speed_kmh": 249 },
+      { "id": "ST2", "speed_kmh": 221 }
+    ]
+  },
+  {
+    "id": "brno-demo-03",
+    "track_id": "brno",
+    "car_label": "Mercedes-AMG GT R",
+    "lap_time_s": 135.6,
+    "source_type": "youtube_ocr_derived",
+    "confidence": "medium",
+    "verified": false,
+    "corners": [
+      { "id": "T1", "speed_kmh": 124, "g": 2.4 },
+      { "id": "T2", "speed_kmh": 102, "g": 2.8 },
+      { "id": "T3", "speed_kmh": 135, "g": 2.0 },
+      { "id": "T4", "speed_kmh": 89, "g": 3.1 },
+      { "id": "T5", "speed_kmh": 117, "g": 2.5 },
+      { "id": "T6", "speed_kmh": 142, "g": 1.7 },
+      { "id": "T7", "speed_kmh": 81, "g": 3.3 },
+      { "id": "T8", "speed_kmh": 111, "g": 2.7 },
+      { "id": "T9", "speed_kmh": 129, "g": 2.2 },
+      { "id": "T10", "speed_kmh": 94, "g": 2.9 },
+      { "id": "T11", "speed_kmh": 121, "g": 2.5 },
+      { "id": "T12", "speed_kmh": 138, "g": 1.8 },
+      { "id": "T13", "speed_kmh": 87, "g": 3.2 },
+      { "id": "T14", "speed_kmh": 108, "g": 2.7 }
+    ],
+    "speedTraps": [
+      { "id": "ST1", "speed_kmh": 258 },
+      { "id": "ST2", "speed_kmh": 229 }
+    ]
+  }
+]

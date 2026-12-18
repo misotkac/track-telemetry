@@ -3,117 +3,184 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Slovakia Ring – Rebríček</title>
+  <title>Track Telemetry & Leaderboard</title>
   <style>
     :root {
-      --bg: #0b0d10;
-      --surface: #14171c;
-      --surface-2: #1b1f26;
+      --bg: #07080a;
+      --surface: #12151a;
+      --surface-2: #1a1e25;
       --border: #262c35;
       --text: #e8eaf0;
       --text-dim: #8b93a1;
-      --accent: #e8362e;
-      --accent-soft: rgba(232, 54, 46, 0.12);
+      --orange: #ff7a1a;
+      --blue: #2ea8ff;
       --ok: #3fb96b;
-      --radius: 10px;
+      --warn: #d9a13f;
+      --radius: 12px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       background:
-        radial-gradient(1200px 400px at 50% -100px, rgba(232, 54, 46, 0.07), transparent 70%),
+        radial-gradient(1000px 500px at 20% -10%, rgba(255, 122, 26, 0.06), transparent 60%),
+        radial-gradient(1000px 500px at 80% -10%, rgba(46, 168, 255, 0.05), transparent 60%),
         var(--bg);
       color: var(--text);
       font-family: "Inter", system-ui, sans-serif;
       line-height: 1.5;
       min-height: 100vh;
     }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+
+    header.hero { text-align: center; margin-bottom: 3rem; }
     .eyebrow {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em;
-      text-transform: uppercase; color: var(--accent);
-      background: var(--accent-soft); padding: 0.35rem 0.8rem;
-      border-radius: 999px; border: 1px solid rgba(232, 54, 46, 0.3);
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--orange); border: 1px solid rgba(255, 122, 26, 0.35);
+      background: rgba(255, 122, 26, 0.08); padding: 0.4rem 1rem;
+      border-radius: 999px;
     }
-    .eyebrow::before {
-      content: ""; width: 8px; height: 8px; border-radius: 50%;
-      background: var(--accent);
+    h1 {
+      font-size: clamp(1.6rem, 4.5vw, 2.8rem); font-weight: 800;
+      letter-spacing: 0.02em; margin: 1.2rem 0 0.4rem;
+      text-transform: uppercase; letter-spacing: 0.06em;
     }
-    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; margin: 1rem 0 0.35rem; letter-spacing: -0.02em; }
-    .meta { color: var(--text-dim); font-size: 0.95rem; margin: 0; }
-    .meta span { margin: 0 0.5rem; color: var(--border); }
-    table {
-      width: 100%; border-collapse: collapse; margin-top: 2rem;
+    h1 span { color: var(--orange); }
+    .subtitle { color: var(--text-dim); font-size: 1rem; margin: 0; letter-spacing: 0.02em; }
+
+    /* ---- Cards ---- */
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      position: relative; text-align: left; cursor: pointer;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      padding: 0; color: inherit; font: inherit;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      opacity: 0; animation: cardIn 0.4s ease forwards; animation-delay: calc(var(--i) * 80ms);
     }
-    .hidden { display: none; }
+    @keyframes cardIn { to { opacity: 1; } }
+    .card:hover, .card:focus-visible {
+      transform: translateY(-4px); border-color: rgba(255, 122, 26, 0.5);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 122, 26, 0.2);
+      outline: none;
+    }
+    .card.active { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(255, 122, 26, 0.4); }
+    .card-map {
+      height: 140px; background: #0d0f12; position: relative; overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-map img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
+    .card-fallback {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: var(--text-dim); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .card-map img + .card-fallback { display: none; }
+    .card-map img[style*="display: none"] + .card-fallback,
+    .card-map img:not([src]) + .card-fallback { display: flex; }
+    .card-body { padding: 1rem 1.15rem 1.25rem; }
+    .card-body h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .card-loc { color: var(--text-dim); font-size: 0.82rem; margin: 0.2rem 0 0.8rem; }
+    .card-stats { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .card-stats span {
+      font-size: 0.72rem; font-weight: 600; padding: 0.25rem 0.6rem;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 999px; color: var(--text-dim);
+    }
+    .card-flag { position: absolute; top: 0.75rem; right: 0.75rem; font-size: 1.4rem; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
+
+    /* ---- Detail panel ---- */
+    .detail { display: none; margin-top: 3rem; }
+    .detail.open { display: block; animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
+    .detail-head h2 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; }
+    .variant { color: var(--orange); font-weight: 600; font-size: 1rem; margin-left: 0.4rem; }
+    .detail-head .meta { color: var(--text-dim); font-size: 0.9rem; margin: 0.3rem 0 0; }
+    .btn-back {
+      background: var(--surface-2); color: var(--text-dim);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.5rem 1rem; font: inherit; font-size: 0.85rem; cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-back:hover { color: var(--text); border-color: var(--text-dim); }
+
+    /* ---- Map panel ---- */
+    .map-panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .track-map { width: 100%; height: auto; display: block; }
+    .marker { cursor: pointer; }
+    .marker:focus { outline: none; }
+    .marker-dot { transition: fill 0.2s ease, stroke 0.2s ease; }
+    .marker-ring { transition: stroke 0.2s ease; }
+    .marker-label { fill: #b8bfc9; font-size: 4.2px; font-weight: 600; font-family: "Inter", system-ui, sans-serif; pointer-events: none; }
+    .marker-speed { fill: #fff; font-size: 4px; font-weight: 700; font-family: "Inter", system-ui, sans-serif; opacity: 0; transition: opacity 0.25s ease; }
+    .marker-speed.shown { opacity: 1; }
+
+    /* ---- Detail table under map ---- */
+    .section-detail { margin-top: 1.5rem; display: none; }
+    .section-detail.visible { display: block; animation: fadeIn 0.3s ease; }
+    .section-detail h3 { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 700; color: var(--orange); letter-spacing: 0.02em; }
+    .detail-table, .leader-table {
+      width: 100%; border-collapse: collapse;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
     thead th {
-      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
-      text-transform: uppercase; color: var(--text-dim);
-      text-align: left; padding: 0.9rem 1rem;
-      background: var(--surface-2); border-bottom: 1px solid var(--border);
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-dim); background: var(--surface-2);
     }
-    td { padding: 1rem; border-bottom: 1px solid var(--border); }
-    th:last-child, td:last-child { text-align: right; }
+    td { font-size: 0.9rem; }
+    .detail-row td, .lap-row td { font-variant-numeric: tabular-nums; }
+    .detail-row td:last-child { color: var(--blue); font-weight: 600; }
+
+    /* ---- Leaderboard ---- */
+    .leaderboard { margin-top: 2.5rem; }
+    .leaderboard h3 { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; }
     .lap-row { cursor: pointer; transition: background 0.15s ease; }
     .lap-row:hover, .lap-row:focus-visible { background: var(--surface-2); outline: none; }
-    .lap-row.open { background: var(--surface-2); }
-    .pos {
-      font-weight: 700; color: var(--text-dim); width: 3rem; font-variant-numeric: tabular-nums;
-    }
-    .lap-row:first-child .pos { color: var(--accent); }
+    .lap-row.selected { background: rgba(255, 122, 26, 0.1); box-shadow: inset 3px 0 0 var(--orange); }
+    .pos { width: 3rem; font-weight: 700; color: var(--text-dim); }
+    .lap-row:first-child .pos { color: var(--orange); }
     .car { font-weight: 600; }
-    .time { font-variant-numeric: tabular-nums; font-weight: 700; }
-    .g { font-variant-numeric: tabular-nums; color: var(--text-dim); }
+    .time { font-weight: 700; }
     .badge {
-      display: inline-block; font-size: 0.72rem; font-weight: 600;
+      display: inline-block; font-size: 0.7rem; font-weight: 600;
       padding: 0.2rem 0.55rem; border-radius: 999px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text-dim); white-space: nowrap;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
     }
     .badge-verified { color: var(--ok); border-color: rgba(63, 185, 107, 0.4); background: rgba(63, 185, 107, 0.1); }
-    .badge-unverified { color: #d9a13f; border-color: rgba(217, 161, 63, 0.4); background: rgba(217, 161, 63, 0.1); }
+    .badge-unverified { color: var(--warn); border-color: rgba(217, 161, 63, 0.4); background: rgba(217, 161, 63, 0.1); }
     .badge-confidence { margin-left: 0.35rem; }
-    .corner-row { display: none; background: #101318; }
-    .corner-row.shown { display: table-row; }
-    .corner-row td { padding: 0.55rem 1rem; font-size: 0.88rem; color: var(--text-dim); border-bottom: none; }
-    .corner-name {
-      font-weight: 700; color: var(--text); margin-right: 0.75rem;
-      font-variant-numeric: tabular-nums;
-    }
-    .corner-bar {
-      display: inline-block; width: 140px; height: 5px;
-      background: var(--surface-2); border-radius: 999px; overflow: hidden; vertical-align: middle;
-    }
-    .corner-bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
-    .corner-empty { color: var(--text-dim); font-style: italic; }
+
     @media (max-width: 640px) {
-      th, td { padding: 0.7rem 0.6rem; }
-      .g, th:nth-child(4) { display: none; }
-      .corner-bar { width: 70px; }
+      .wrap { padding: 2rem 1rem 3rem; }
+      th, td { padding: 0.6rem; font-size: 0.82rem; }
+      .card-map { height: 120px; }
+      .map-panel { padding: 0.75rem; }
+      .detail-head { flex-direction: column; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <span class="eyebrow">Telemetria</span>
-    <h1 id="track-title">Načítavam okruh…</h1>
-    <p id="track-meta"></p>
-    <table id="laps-table" class="hidden">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Auto</th>
-          <th>Čas</th>
-          <th>Max G</th>
-          <th>Zdroj</th>
-        </tr>
-      </thead>
-      <tbody id="laps-body"></tbody>
-    </table>
+    <header class="hero">
+      <span class="eyebrow">Motorsport Telemetry</span>
+      <h1>TRACK <span>TELEMETRY</span> &amp; LEADERBOARD</h1>
+      <p class="subtitle">Slovakia &amp; Czech Republic Circuit Database</p>
+    </header>
+
+    <section class="cards" id="cards" aria-label="Výber okruhu"></section>
+
+    <div class="detail" id="detail">
+      <div id="detail-inner"></div>
+    </div>
   </div>
   <script type="module" src="./js/app.js"></script>
 </body>

@@ -1,4 +1,4 @@
-﻿[
+[
   {
     "id": "svk-demo-01",
     "track_id": "slovakia-ring-v4",
@@ -8,9 +8,24 @@
     "confidence": "low",
     "verified": false,
     "corners": [
-      { "corner": "T1", "speed_kmh": 118 },
-      { "corner": "T3", "speed_kmh": 89 },
-      { "corner": "T7", "speed_kmh": 76 }
+      { "id": "T1", "speed_kmh": 118, "g": 2.1 },
+      { "id": "T2", "speed_kmh": 132, "g": 1.8 },
+      { "id": "T3", "speed_kmh": 89, "g": 2.6 },
+      { "id": "T4", "speed_kmh": 104, "g": 2.3 },
+      { "id": "T5", "speed_kmh": 141, "g": 1.6 },
+      { "id": "T6", "speed_kmh": 96, "g": 2.5 },
+      { "id": "T7", "speed_kmh": 76, "g": 2.9 },
+      { "id": "T8", "speed_kmh": 128, "g": 2.0 },
+      { "id": "T9", "speed_kmh": 143, "g": 1.5 },
+      { "id": "T10", "speed_kmh": 112, "g": 2.2 },
+      { "id": "T11", "speed_kmh": 87, "g": 2.7 },
+      { "id": "T12", "speed_kmh": 121, "g": 2.1 },
+      { "id": "T13", "speed_kmh": 135, "g": 1.8 },
+      { "id": "T14", "speed_kmh": 108, "g": 2.3 }
+    ],
+    "speedTraps": [
+      { "id": "ST1", "speed_kmh": 248 },
+      { "id": "ST2", "speed_kmh": 226 }
     ]
   },
   {
@@ -22,9 +37,53 @@
     "confidence": "low",
     "verified": false,
     "corners": [
-      { "corner": "T1", "speed_kmh": 126 },
-      { "corner": "T3", "speed_kmh": 95 },
-      { "corner": "T7", "speed_kmh": 82 }
+      { "id": "T1", "speed_kmh": 126, "g": 2.4 },
+      { "id": "T2", "speed_kmh": 138, "g": 2.1 },
+      { "id": "T3", "speed_kmh": 95, "g": 2.9 },
+      { "id": "T4", "speed_kmh": 111, "g": 2.6 },
+      { "id": "T5", "speed_kmh": 147, "g": 1.8 },
+      { "id": "T6", "speed_kmh": 102, "g": 2.8 },
+      { "id": "T7", "speed_kmh": 82, "g": 3.2 },
+      { "id": "T8", "speed_kmh": 134, "g": 2.3 },
+      { "id": "T9", "speed_kmh": 149, "g": 1.7 },
+      { "id": "T10", "speed_kmh": 118, "g": 2.5 },
+      { "id": "T11", "speed_kmh": 93, "g": 3.0 },
+      { "id": "T12", "speed_kmh": 127, "g": 2.4 },
+      { "id": "T13", "speed_kmh": 141, "g": 2.0 },
+      { "id": "T14", "speed_kmh": 114, "g": 2.6 }
+    ],
+    "speedTraps": [
+      { "id": "ST1", "speed_kmh": 256 },
+      { "id": "ST2", "speed_kmh": 233 }
+    ]
+  },
+  {
+    "id": "svk-demo-03",
+    "track_id": "slovakia-ring-v4",
+    "car_label": "Porsche 911 GT3 RS",
+    "lap_time_s": 126.9,
+    "source_type": "youtube_ocr_derived",
+    "confidence": "medium",
+    "verified": false,
+    "corners": [
+      { "id": "T1", "speed_kmh": 133, "g": 2.7 },
+      { "id": "T2", "speed_kmh": 145, "g": 2.4 },
+      { "id": "T3", "speed_kmh": 102, "g": 3.2 },
+      { "id": "T4", "speed_kmh": 118, "g": 2.9 },
+      { "id": "T5", "speed_kmh": 154, "g": 2.0 },
+      { "id": "T6", "speed_kmh": 109, "g": 3.1 },
+      { "id": "T7", "speed_kmh": 88, "g": 3.5 },
+      { "id": "T8", "speed_kmh": 141, "g": 2.6 },
+      { "id": "T9", "speed_kmh": 156, "g": 1.9 },
+      { "id": "T10", "speed_kmh": 124, "g": 2.8 },
+      { "id": "T11", "speed_kmh": 99, "g": 3.3 },
+      { "id": "T12", "speed_kmh": 134, "g": 2.7 },
+      { "id": "T13", "speed_kmh": 148, "g": 2.3 },
+      { "id": "T14", "speed_kmh": 121, "g": 2.9 }
+    ],
+    "speedTraps": [
+      { "id": "ST1", "speed_kmh": 268 },
+      { "id": "ST2", "speed_kmh": 244 }
     ]
   }
 ]

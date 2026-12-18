@@ -1,0 +1,45 @@
+{
+  "id": "most",
+  "name": "Autodrom Most",
+  "variant": "",
+  "location": "Most, Česko",
+  "country": "CZ",
+  "length_m": 4212,
+  "corners_count": 21,
+  "speed_traps_count": 2,
+  "mapImage": "/tracks/most.jpg",
+  "points": [
+    [0.10, 0.70], [0.22, 0.82], [0.40, 0.86], [0.58, 0.80], [0.72, 0.86],
+    [0.86, 0.78], [0.90, 0.62], [0.82, 0.50], [0.90, 0.38], [0.80, 0.26],
+    [0.66, 0.30], [0.58, 0.20], [0.46, 0.16], [0.36, 0.24], [0.28, 0.18],
+    [0.18, 0.26], [0.12, 0.40], [0.20, 0.50], [0.12, 0.58], [0.22, 0.62],
+    [0.14, 0.66]
+  ],
+  "corners": [
+    { "id": "T1", "name": "Zákruta 1", "point": 1 },
+    { "id": "T2", "name": "Zákruta 2", "point": 2 },
+    { "id": "T3", "name": "Zákruta 3", "point": 3 },
+    { "id": "T4", "name": "Zákruta 4", "point": 4 },
+    { "id": "T5", "name": "Zákruta 5", "point": 5 },
+    { "id": "T6", "name": "Zákruta 6", "point": 6 },
+    { "id": "T7", "name": "Zákruta 7", "point": 7 },
+    { "id": "T8", "name": "Zákruta 8", "point": 8 },
+    { "id": "T9", "name": "Zákruta 9", "point": 9 },
+    { "id": "T10", "name": "Zákruta 10", "point": 10 },
+    { "id": "T11", "name": "Zákruta 11", "point": 11 },
+    { "id": "T12", "name": "Zákruta 12", "point": 12 },
+    { "id": "T13", "name": "Zákruta 13", "point": 13 },
+    { "id": "T14", "name": "Zákruta 14", "point": 14 },
+    { "id": "T15", "name": "Zákruta 15", "point": 15 },
+    { "id": "T16", "name": "Zákruta 16", "point": 16 },
+    { "id": "T17", "name": "Zákruta 17", "point": 17 },
+    { "id": "T18", "name": "Zákruta 18", "point": 18 },
+    { "id": "T19", "name": "Zákruta 19", "point": 19 },
+    { "id": "T20", "name": "Zákruta 20", "point": 20 },
+    { "id": "T21", "name": "Zákruta 21", "point": 21 }
+  ],
+  "speedTraps": [
+    { "id": "ST1", "name": "Cieľová rovinka", "point": 0 },
+    { "id": "ST2", "name": "Zadná rovinka", "point": 9 }
+  ]
+}

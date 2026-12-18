@@ -1,0 +1,110 @@
+[
+  {
+    "id": "most-demo-01",
+    "track_id": "most",
+    "car_label": "Porsche 911 GT3 RS",
+    "lap_time_s": 98.2,
+    "source_type": "youtube_ocr_derived",
+    "confidence": "low",
+    "verified": false,
+    "corners": [
+      { "id": "T1", "speed_kmh": 124, "g": 2.6 },
+      { "id": "T2", "speed_kmh": 98, "g": 3.0 },
+      { "id": "T3", "speed_kmh": 142, "g": 2.0 },
+      { "id": "T4", "speed_kmh": 116, "g": 2.7 },
+      { "id": "T5", "speed_kmh": 88, "g": 3.2 },
+      { "id": "T6", "speed_kmh": 133, "g": 2.4 },
+      { "id": "T7", "speed_kmh": 105, "g": 2.8 },
+      { "id": "T8", "speed_kmh": 79, "g": 3.5 },
+      { "id": "T9", "speed_kmh": 127, "g": 2.6 },
+      { "id": "T10", "speed_kmh": 148, "g": 1.9 },
+      { "id": "T11", "speed_kmh": 93, "g": 3.1 },
+      { "id": "T12", "speed_kmh": 121, "g": 2.7 },
+      { "id": "T13", "speed_kmh": 137, "g": 2.2 },
+      { "id": "T14", "speed_kmh": 86, "g": 3.3 },
+      { "id": "T15", "speed_kmh": 112, "g": 2.8 },
+      { "id": "T16", "speed_kmh": 129, "g": 2.5 },
+      { "id": "T17", "speed_kmh": 96, "g": 3.0 },
+      { "id": "T18", "speed_kmh": 118, "g": 2.7 },
+      { "id": "T19", "speed_kmh": 84, "g": 3.4 },
+      { "id": "T20", "speed_kmh": 109, "g": 2.9 },
+      { "id": "T21", "speed_kmh": 131, "g": 2.4 }
+    ],
+    "speedTraps": [
+      { "id": "ST1", "speed_kmh": 271 },
+      { "id": "ST2", "speed_kmh": 238 }
+    ]
+  },
+  {
+    "id": "most-demo-02",
+    "track_id": "most",
+    "car_label": "BMW M4 Competition",
+    "lap_time_s": 104.5,
+    "source_type": "youtube_ocr_derived",
+    "confidence": "low",
+    "verified": false,
+    "corners": [
+      { "id": "T1", "speed_kmh": 114, "g": 2.3 },
+      { "id": "T2", "speed_kmh": 90, "g": 2.7 },
+      { "id": "T3", "speed_kmh": 131, "g": 1.8 },
+      { "id": "T4", "speed_kmh": 106, "g": 2.4 },
+      { "id": "T5", "speed_kmh": 80, "g": 2.9 },
+      { "id": "T6", "speed_kmh": 122, "g": 2.2 },
+      { "id": "T7", "speed_kmh": 96, "g": 2.6 },
+      { "id": "T8", "speed_kmh": 71, "g": 3.2 },
+      { "id": "T9", "speed_kmh": 116, "g": 2.4 },
+      { "id": "T10", "speed_kmh": 136, "g": 1.7 },
+      { "id": "T11", "speed_kmh": 85, "g": 2.8 },
+      { "id": "T12", "speed_kmh": 111, "g": 2.4 },
+      { "id": "T13", "speed_kmh": 126, "g": 2.0 },
+      { "id": "T14", "speed_kmh": 78, "g": 3.0 },
+      { "id": "T15", "speed_kmh": 103, "g": 2.6 },
+      { "id": "T16", "speed_kmh": 119, "g": 2.3 },
+      { "id": "T17", "speed_kmh": 88, "g": 2.8 },
+      { "id": "T18", "speed_kmh": 108, "g": 2.5 },
+      { "id": "T19", "speed_kmh": 76, "g": 3.1 },
+      { "id": "T20", "speed_kmh": 100, "g": 2.7 },
+      { "id": "T21", "speed_kmh": 120, "g": 2.2 }
+    ],
+    "speedTraps": [
+      { "id": "ST1", "speed_kmh": 254 },
+      { "id": "ST2", "speed_kmh": 222 }
+    ]
+  },
+  {
+    "id": "most-demo-03",
+    "track_id": "most",
+    "car_label": "Toyota GR Supra",
+    "lap_time_s": 106.8,
+    "source_type": "youtube_ocr_derived",
+    "confidence": "low",
+    "verified": false,
+    "corners": [
+      { "id": "T1", "speed_kmh": 110, "g": 2.2 },
+      { "id": "T2", "speed_kmh": 87, "g": 2.6 },
+      { "id": "T3", "speed_kmh": 127, "g": 1.7 },
+      { "id": "T4", "speed_kmh": 103, "g": 2.3 },
+      { "id": "T5", "speed_kmh": 77, "g": 2.8 },
+      { "id": "T6", "speed_kmh": 118, "g": 2.1 },
+      { "id": "T7", "speed_kmh": 93, "g": 2.5 },
+      { "id": "T8", "speed_kmh": 69, "g": 3.1 },
+      { "id": "T9", "speed_kmh": 113, "g": 2.3 },
+      { "id": "T10", "speed_kmh": 132, "g": 1.6 },
+      { "id": "T11", "speed_kmh": 82, "g": 2.7 },
+      { "id": "T12", "speed_kmh": 108, "g": 2.3 },
+      { "id": "T13", "speed_kmh": 122, "g": 1.9 },
+      { "id": "T14", "speed_kmh": 76, "g": 2.9 },
+      { "id": "T15", "speed_kmh": 100, "g": 2.5 },
+      { "id": "T16", "speed_kmh": 116, "g": 2.2 },
+      { "id": "T17", "speed_kmh": 85, "g": 2.7 },
+      { "id": "T18", "speed_kmh": 105, "g": 2.4 },
+      { "id": "T19", "speed_kmh": 74, "g": 3.0 },
+      { "id": "T20", "speed_kmh": 97, "g": 2.6 },
+      { "id": "T21", "speed_kmh": 117, "g": 2.1 }
+    ],
+    "speedTraps": [
+      { "id": "ST1", "speed_kmh": 247 },
+      { "id": "ST2", "speed_kmh": 215 }
+    ]
+  }
+]
