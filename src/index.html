@@ -1,32 +1,120 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="sk">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Slovakia Ring – Rebríček (prototyp)</title>
+  <title>Slovakia Ring – Rebríček</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1rem; background: #111; color: #eee; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    th, td { border-bottom: 1px solid #333; padding: 0.6rem; text-align: left; }
-    .badge { font-size: 0.8rem; padding: 0.15rem 0.45rem; border-radius: 4px; background: #2a2a2a; }
-    tr.details td { background: #181818; font-size: 0.9rem; color: #ccc; }
+    :root {
+      --bg: #0b0d10;
+      --surface: #14171c;
+      --surface-2: #1b1f26;
+      --border: #262c35;
+      --text: #e8eaf0;
+      --text-dim: #8b93a1;
+      --accent: #e8362e;
+      --accent-soft: rgba(232, 54, 46, 0.12);
+      --ok: #3fb96b;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1200px 400px at 50% -100px, rgba(232, 54, 46, 0.07), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent);
+      background: var(--accent-soft); padding: 0.35rem 0.8rem;
+      border-radius: 999px; border: 1px solid rgba(232, 54, 46, 0.3);
+    }
+    .eyebrow::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+    }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; margin: 1rem 0 0.35rem; letter-spacing: -0.02em; }
+    .meta { color: var(--text-dim); font-size: 0.95rem; margin: 0; }
+    .meta span { margin: 0 0.5rem; color: var(--border); }
+    table {
+      width: 100%; border-collapse: collapse; margin-top: 2rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    .hidden { display: none; }
+    thead th {
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-dim);
+      text-align: left; padding: 0.9rem 1rem;
+      background: var(--surface-2); border-bottom: 1px solid var(--border);
+    }
+    td { padding: 1rem; border-bottom: 1px solid var(--border); }
+    th:last-child, td:last-child { text-align: right; }
+    .lap-row { cursor: pointer; transition: background 0.15s ease; }
+    .lap-row:hover, .lap-row:focus-visible { background: var(--surface-2); outline: none; }
+    .lap-row.open { background: var(--surface-2); }
+    .pos {
+      font-weight: 700; color: var(--text-dim); width: 3rem; font-variant-numeric: tabular-nums;
+    }
+    .lap-row:first-child .pos { color: var(--accent); }
+    .car { font-weight: 600; }
+    .time { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .g { font-variant-numeric: tabular-nums; color: var(--text-dim); }
+    .badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 600;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-dim); white-space: nowrap;
+    }
+    .badge-verified { color: var(--ok); border-color: rgba(63, 185, 107, 0.4); background: rgba(63, 185, 107, 0.1); }
+    .badge-unverified { color: #d9a13f; border-color: rgba(217, 161, 63, 0.4); background: rgba(217, 161, 63, 0.1); }
+    .badge-confidence { margin-left: 0.35rem; }
+    .corner-row { display: none; background: #101318; }
+    .corner-row.shown { display: table-row; }
+    .corner-row td { padding: 0.55rem 1rem; font-size: 0.88rem; color: var(--text-dim); border-bottom: none; }
+    .corner-name {
+      font-weight: 700; color: var(--text); margin-right: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .corner-bar {
+      display: inline-block; width: 140px; height: 5px;
+      background: var(--surface-2); border-radius: 999px; overflow: hidden; vertical-align: middle;
+    }
+    .corner-bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+    .corner-empty { color: var(--text-dim); font-style: italic; }
+    @media (max-width: 640px) {
+      th, td { padding: 0.7rem 0.6rem; }
+      .g, th:nth-child(4) { display: none; }
+      .corner-bar { width: 70px; }
+    }
   </style>
 </head>
 <body>
-  <h1 id="track-title">Načítavam okruh...</h1>
-  <p id="track-meta"></p>
-  <table>
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Auto</th>
-        <th>Čas (s)</th>
-        <th>Max odhad G</th>
-        <th>Zdroj</th>
-      </tr>
-    </thead>
-    <tbody id="laps-body"></tbody>
-  </table>
+  <div class="wrap">
+    <span class="eyebrow">Telemetria</span>
+    <h1 id="track-title">Načítavam okruh…</h1>
+    <p id="track-meta"></p>
+    <table id="laps-table" class="hidden">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Auto</th>
+          <th>Čas</th>
+          <th>Max G</th>
+          <th>Zdroj</th>
+        </tr>
+      </thead>
+      <tbody id="laps-body"></tbody>
+    </table>
+  </div>
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>
