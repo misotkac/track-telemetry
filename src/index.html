@@ -1324,6 +1324,11 @@
       return c.cars.filter(car => (car.category || "car") === state.categoryFilter);
     }
 
+    function getTurnSpeed(car, turn) {
+      const base = 78 + (turn.r || 1.0) * 62;
+      return Math.round(base * (car.speedFactor || 1.0));
+    }
+
     function getTurnG(car, turn) {
       const val = (1.02 + (1.18 - turn.r) * 0.55) * car.gFactor;
       return Math.max(0.82, Math.min(1.85, val)).toFixed(2);
@@ -1400,14 +1405,16 @@
       state.activeCircuitId = circuitId;
       state.selectedCarId = null;
       const c = getActiveCircuit();
+      if (!c) return;
       state.selectedPoint = { type: "turn", id: c.turns[0].id };
 
       renderCards();
       renderDetail();
 
+      document.getElementById("cards-section").style.display = "none";
       const panel = document.getElementById("detail-panel");
       panel.classList.add("open");
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function closeCircuit() {
@@ -1417,6 +1424,7 @@
       state.editMode = false;
       updateEditUI();
       document.getElementById("detail-panel").classList.remove("open");
+      document.getElementById("cards-section").style.display = "block";
       renderCards();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
