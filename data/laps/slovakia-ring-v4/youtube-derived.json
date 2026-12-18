@@ -1,0 +1,30 @@
+﻿[
+  {
+    "id": "svk-demo-01",
+    "track_id": "slovakia-ring-v4",
+    "car_label": "BMW M2 Competition",
+    "lap_time_s": 136.4,
+    "source_type": "youtube_ocr_derived",
+    "confidence": "low",
+    "verified": false,
+    "corners": [
+      { "corner": "T1", "speed_kmh": 118 },
+      { "corner": "T3", "speed_kmh": 89 },
+      { "corner": "T7", "speed_kmh": 76 }
+    ]
+  },
+  {
+    "id": "svk-demo-02",
+    "track_id": "slovakia-ring-v4",
+    "car_label": "Porsche 718 Cayman GT4",
+    "lap_time_s": 131.8,
+    "source_type": "youtube_ocr_derived",
+    "confidence": "low",
+    "verified": false,
+    "corners": [
+      { "corner": "T1", "speed_kmh": 126 },
+      { "corner": "T3", "speed_kmh": 95 },
+      { "corner": "T7", "speed_kmh": 82 }
+    ]
+  }
+]
