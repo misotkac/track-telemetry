@@ -110,17 +110,41 @@
     /* ---- Map panel ---- */
     .map-panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 1.5rem;
+      border-radius: var(--radius); padding: 1rem;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
-    .track-map { width: 100%; height: auto; display: block; }
-    .marker { cursor: pointer; }
-    .marker:focus { outline: none; }
-    .marker-dot { transition: fill 0.2s ease, stroke 0.2s ease; }
-    .marker-ring { transition: stroke 0.2s ease; }
-    .marker-label { fill: #b8bfc9; font-size: 4.2px; font-weight: 600; font-family: "Inter", system-ui, sans-serif; pointer-events: none; }
-    .marker-speed { fill: #fff; font-size: 4px; font-weight: 700; font-family: "Inter", system-ui, sans-serif; opacity: 0; transition: opacity 0.25s ease; }
-    .marker-speed.shown { opacity: 1; }
+    .track-map-wrap { position: relative; overflow: hidden; border-radius: 8px; }
+    .track-map-img { width: 100%; height: auto; display: block; }
+    .map-fallback {
+      aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+      color: var(--text-dim); font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
+      background: repeating-linear-gradient(45deg, #101318 0 12px, #0d0f13 12px 24px);
+    }
+    .point-label {
+      position: absolute; transform: translate(-50%, -50%);
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      background: rgba(10, 12, 15, 0.78); backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px;
+      padding: 0.14rem 0.5rem; cursor: pointer; font: inherit;
+      font-size: clamp(0.55rem, 1.4vw, 0.75rem); font-weight: 700;
+      color: #e8eaf0; white-space: nowrap;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .point-label:hover { transform: translate(-50%, -50%) scale(1.08); }
+    .point-corner.selected {
+      border-color: var(--orange);
+      box-shadow: 0 0 10px rgba(255, 122, 26, 0.55);
+      color: #ffb37a;
+    }
+    .point-trap.selected {
+      border-color: var(--blue);
+      box-shadow: 0 0 10px rgba(46, 168, 255, 0.55);
+      color: #8fd0ff;
+    }
+    .point-speed { color: var(--blue); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .point-corner.selected .point-speed { color: var(--orange); }
+    .point-speed { display: none; }
+    .point-speed.shown { display: inline; }
 
     /* ---- Detail table under map ---- */
     .section-detail { margin-top: 1.5rem; display: none; }
@@ -164,6 +188,7 @@
       th, td { padding: 0.6rem; font-size: 0.82rem; }
       .card-map { height: 120px; }
       .map-panel { padding: 0.75rem; }
+      .point-label { padding: 0.1rem 0.4rem; }
       .detail-head { flex-direction: column; }
     }
   </style>

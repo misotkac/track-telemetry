@@ -1,4 +1,4 @@
-import { createMap } from "./map.js";
+import { createTrackMap } from "./map.js";
 
 const TRACKS = ["slovakia-ring-v4", "most", "brno"];
 const FLAGS = { SK: "🇸🇰", CZ: "🇨🇿" };
@@ -183,20 +183,26 @@ async function openTrack(id, cardEl) {
         </table>
       </section>`;
 
-    const mapApi = createMap(track, {
+    const mapApi = createTrackMap(track, {
       onSelect: (itemId, type) => {
         const list = type === "trap" ? track.speedTraps : track.corners;
         const idx = list.findIndex((c) => c.id === itemId);
+        if (idx < 0) return;
         const item = { ...list[idx], kind: type, index: idx };
-        state.selectedId = itemId;
+        const alreadySelected = state.selectedId === itemId;
+        state.selectedId = alreadySelected ? null : itemId;
         state.selectedLapId = null;
-        state.map.setSelected(itemId);
+        state.map.setSelected(state.selectedId);
         state.map.setLap(null);
-        renderDetail(item);
+        if (alreadySelected) {
+          clearDetail();
+        } else {
+          renderDetail(item);
+        }
         document.querySelectorAll("#leader-body .lap-row").forEach((r) => r.classList.remove("selected"));
       },
     });
-    document.getElementById("map-holder").appendChild(mapApi.svg);
+    document.getElementById("map-holder").appendChild(mapApi.el);
     state.map = mapApi;
 
     renderLeaderboard();
