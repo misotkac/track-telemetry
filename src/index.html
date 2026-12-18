@@ -1,212 +1,1725 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Track Telemetry & Leaderboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRACK TELEMETRY &amp; LEADERBOARD — SK &amp; CZ Circuits</title>
   <style>
+    /* ===========================
+       1. DESIGN TOKENS & BASE
+       =========================== */
     :root {
-      --bg: #07080a;
-      --surface: #12151a;
-      --surface-2: #1a1e25;
-      --border: #262c35;
-      --text: #e8eaf0;
-      --text-dim: #8b93a1;
-      --orange: #ff7a1a;
-      --blue: #2ea8ff;
-      --ok: #3fb96b;
-      --warn: #d9a13f;
-      --radius: 12px;
+      --bg: #111317;
+      --bg-elev: #151821;
+      --card: #161a23;
+      --card-hover: #1b202b;
+      --border: #262c3b;
+      --border-strong: #374056;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+
+      --orange: #ff6b2b;
+      --orange-soft: rgba(255, 107, 43, 0.16);
+      --cyan: #00d4ff;
+      --cyan-soft: rgba(0, 212, 255, 0.16);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      background:
-        radial-gradient(1000px 500px at 20% -10%, rgba(255, 122, 26, 0.06), transparent 60%),
-        radial-gradient(1000px 500px at 80% -10%, rgba(46, 168, 255, 0.05), transparent 60%),
-        var(--bg);
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
       color: var(--text);
-      font-family: "Inter", system-ui, sans-serif;
-      line-height: 1.5;
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
 
-    header.hero { text-align: center; margin-bottom: 3rem; }
-    .eyebrow {
-      display: inline-block; font-size: 0.72rem; font-weight: 700;
-      letter-spacing: 0.18em; text-transform: uppercase;
-      color: var(--orange); border: 1px solid rgba(255, 122, 26, 0.35);
-      background: rgba(255, 122, 26, 0.08); padding: 0.4rem 1rem;
+    /* Tmavé uhlíkové pozadie s jemnou technickou mriežkou */
+    body {
+      background-image:
+        radial-gradient(circle at 15% -5%, rgba(255, 107, 43, 0.10), transparent 36%),
+        radial-gradient(circle at 85% 0%, rgba(0, 212, 255, 0.09), transparent 34%),
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: auto, auto, 38px 38px, 38px 38px;
+      background-attachment: fixed;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 26px 28px 68px;
+      }
+    }
+
+    /* ===========================
+       2. HEADER
+       =========================== */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      background: linear-gradient(145deg, rgba(25, 30, 41, 0.94), rgba(17, 19, 23, 0.94));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 107, 43, 0.22), rgba(0, 212, 255, 0.22));
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+
+    .topbar-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
       border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      white-space: nowrap;
     }
-    h1 {
-      font-size: clamp(1.6rem, 4.5vw, 2.8rem); font-weight: 800;
-      letter-spacing: 0.02em; margin: 1.2rem 0 0.4rem;
-      text-transform: uppercase; letter-spacing: 0.06em;
-    }
-    h1 span { color: var(--orange); }
-    .subtitle { color: var(--text-dim); font-size: 1rem; margin: 0; letter-spacing: 0.02em; }
 
-    /* ---- Cards ---- */
-    .cards {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.25rem;
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
     }
-    .card {
-      position: relative; text-align: left; cursor: pointer;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); overflow: hidden;
-      padding: 0; color: inherit; font: inherit;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-      opacity: 0; animation: cardIn 0.4s ease forwards; animation-delay: calc(var(--i) * 80ms);
-    }
-    @keyframes cardIn { to { opacity: 1; } }
-    .card:hover, .card:focus-visible {
-      transform: translateY(-4px); border-color: rgba(255, 122, 26, 0.5);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 122, 26, 0.2);
-      outline: none;
-    }
-    .card.active { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(255, 122, 26, 0.4); }
-    .card-map {
-      height: 140px; background: #0d0f12; position: relative; overflow: hidden;
-      border-bottom: 1px solid var(--border);
-    }
-    .card-map img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
-    .card-fallback {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      color: var(--text-dim); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
-    }
-    .card-map img + .card-fallback { display: none; }
-    .card-map img[style*="display: none"] + .card-fallback,
-    .card-map img:not([src]) + .card-fallback { display: flex; }
-    .card-body { padding: 1rem 1.15rem 1.25rem; }
-    .card-body h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
-    .card-loc { color: var(--text-dim); font-size: 0.82rem; margin: 0.2rem 0 0.8rem; }
-    .card-stats { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .card-stats span {
-      font-size: 0.72rem; font-weight: 600; padding: 0.25rem 0.6rem;
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 999px; color: var(--text-dim);
-    }
-    .card-flag { position: absolute; top: 0.75rem; right: 0.75rem; font-size: 1.4rem; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
 
-    /* ---- Detail panel ---- */
-    .detail { display: none; margin-top: 3rem; }
-    .detail.open { display: block; animation: fadeIn 0.35s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-    .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
-    .detail-head h2 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; }
-    .variant { color: var(--orange); font-weight: 600; font-size: 1rem; margin-left: 0.4rem; }
-    .detail-head .meta { color: var(--text-dim); font-size: 0.9rem; margin: 0.3rem 0 0; }
-    .btn-back {
-      background: var(--surface-2); color: var(--text-dim);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 0.5rem 1rem; font: inherit; font-size: 0.85rem; cursor: pointer;
-      transition: color 0.2s ease, border-color 0.2s ease;
+    /* ===========================
+       3. CIRCUIT CARDS DASHBOARD
+       =========================== */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    .btn-back:hover { color: var(--text); border-color: var(--text-dim); }
 
-    /* ---- Map panel ---- */
-    .map-panel {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 1rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    .section-head h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
     }
-    .track-map-wrap { position: relative; overflow: hidden; border-radius: 8px; }
-    .track-map-img { width: 100%; height: auto; display: block; }
-    .map-fallback {
-      aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
-      color: var(--text-dim); font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
-      background: repeating-linear-gradient(45deg, #101318 0 12px, #0d0f13 12px 24px);
+
+    .section-head span {
+      font-size: 0.8rem;
+      color: var(--dim);
     }
-    .point-label {
-      position: absolute; transform: translate(-50%, -50%);
-      display: inline-flex; align-items: center; gap: 0.3rem;
-      background: rgba(10, 12, 15, 0.78); backdrop-filter: blur(2px);
-      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px;
-      padding: 0.14rem 0.5rem; cursor: pointer; font: inherit;
-      font-size: clamp(0.55rem, 1.4vw, 0.75rem); font-weight: 700;
-      color: #e8eaf0; white-space: nowrap;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
     }
-    .point-label:hover { transform: translate(-50%, -50%) scale(1.08); }
-    .point-corner.selected {
+
+    @media (min-width: 768px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+    }
+
+    .circuit-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(160deg, var(--card), #12151c);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      overflow: hidden;
+      text-align: left;
+      color: inherit;
+    }
+
+    .circuit-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--orange), var(--cyan));
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .circuit-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+      background: linear-gradient(160deg, var(--card-hover), #141822);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .circuit-card.active {
       border-color: var(--orange);
-      box-shadow: 0 0 10px rgba(255, 122, 26, 0.55);
-      color: #ffb37a;
+      box-shadow: 0 0 0 1px rgba(255, 107, 43, 0.45), 0 18px 40px rgba(255, 107, 43, 0.14);
     }
-    .point-trap.selected {
-      border-color: var(--blue);
-      box-shadow: 0 0 10px rgba(46, 168, 255, 0.55);
-      color: #8fd0ff;
-    }
-    .point-speed { color: var(--blue); font-weight: 600; font-variant-numeric: tabular-nums; }
-    .point-corner.selected .point-speed { color: var(--orange); }
-    .point-speed { display: none; }
-    .point-speed.shown { display: inline; }
 
-    /* ---- Detail table under map ---- */
-    .section-detail { margin-top: 1.5rem; display: none; }
-    .section-detail.visible { display: block; animation: fadeIn 0.3s ease; }
-    .section-detail h3 { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 700; color: var(--orange); letter-spacing: 0.02em; }
-    .detail-table, .leader-table {
-      width: 100%; border-collapse: collapse;
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    .circuit-card.active::before,
+    .circuit-card:hover::before {
+      opacity: 1;
     }
-    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
-    thead th {
-      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
-      color: var(--text-dim); background: var(--surface-2);
-    }
-    td { font-size: 0.9rem; }
-    .detail-row td, .lap-row td { font-variant-numeric: tabular-nums; }
-    .detail-row td:last-child { color: var(--blue); font-weight: 600; }
 
-    /* ---- Leaderboard ---- */
-    .leaderboard { margin-top: 2.5rem; }
-    .leaderboard h3 { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; }
-    .lap-row { cursor: pointer; transition: background 0.15s ease; }
-    .lap-row:hover, .lap-row:focus-visible { background: var(--surface-2); outline: none; }
-    .lap-row.selected { background: rgba(255, 122, 26, 0.1); box-shadow: inset 3px 0 0 var(--orange); }
-    .pos { width: 3rem; font-weight: 700; color: var(--text-dim); }
-    .lap-row:first-child .pos { color: var(--orange); }
-    .car { font-weight: 600; }
-    .time { font-weight: 700; }
-    .badge {
-      display: inline-block; font-size: 0.7rem; font-weight: 600;
-      padding: 0.2rem 0.55rem; border-radius: 999px;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .badge-verified { color: var(--ok); border-color: rgba(63, 185, 107, 0.4); background: rgba(63, 185, 107, 0.1); }
-    .badge-unverified { color: var(--warn); border-color: rgba(217, 161, 63, 0.4); background: rgba(217, 161, 63, 0.1); }
-    .badge-confidence { margin-left: 0.35rem; }
+
+    .flag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card-preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        #0d0f14;
+      background-size: 20px 20px;
+      border: 1px solid #222938;
+      border-radius: var(--radius-md);
+      margin: 10px 0 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .img-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      width: 100%;
+      height: 100%;
+      color: var(--muted);
+      background:
+        radial-gradient(circle at center, rgba(0, 212, 255, 0.08), transparent 65%),
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        #0e1118;
+      background-size: auto, 24px 24px, 24px 24px, auto;
+    }
+
+    .img-fallback strong {
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .img-fallback code {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      background: rgba(0, 212, 255, 0.09);
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+
+    .card-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid #222938;
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-box .val {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-box .lbl {
+      font-size: 0.66rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    .card-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 107, 43, 0.45);
+      background: rgba(255, 107, 43, 0.14);
+      color: #ffd7c4;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .circuit-card:hover .card-btn,
+    .circuit-card.active .card-btn {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #0b0d12;
+    }
+
+    /* ===========================
+       4. DETAIL VIEW & TOOLBAR
+       =========================== */
+    .detail-panel {
+      display: none;
+      animation: fadeSlide 0.28s ease;
+    }
+
+    .detail-panel.open {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #1a202c;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      background: #222a3a;
+      border-color: var(--orange);
+    }
+
+    .btn-edit.active {
+      background: rgba(0, 212, 255, 0.18);
+      border-color: var(--cyan);
+      color: #aaf2ff;
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.25);
+    }
+
+    .switch-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .switch-tab {
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .switch-tab:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .switch-tab.active {
+      background: rgba(255, 107, 43, 0.18);
+      border-color: var(--orange);
+      color: #ffd5c2;
+    }
+
+    /* ===========================
+       5. INTERACTIVE IMAGE MAP
+       =========================== */
+    .panel-box {
+      background: linear-gradient(165deg, var(--card), #12151c);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .panel-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-turn {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 8px rgba(255, 107, 43, 0.8);
+    }
+
+    .dot-trap {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px rgba(0, 212, 255, 0.85);
+    }
+
+    .map-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        #0d0f14;
+      background-size: 28px 28px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .map-wrapper img.track-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .map-overlay {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* Overlay PIN pre zákrutu */
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .pin-turn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(17, 19, 23, 0.9);
+      border: 2px solid var(--orange);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 12px rgba(255, 107, 43, 0.45);
+    }
+
+    .pin-turn:hover {
+      transform: translate(-50%, -50%) scale(1.16);
+      z-index: 10;
+    }
+
+    .pin-turn.selected {
+      background: var(--orange);
+      color: #0b0d12;
+      border-color: #fff;
+      box-shadow: 0 0 18px rgba(255, 107, 43, 0.95);
+      transform: translate(-50%, -50%) scale(1.2);
+      z-index: 11;
+    }
+
+    /* Overlay PIN pre Speed Trap */
+    .pin-trap {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(8, 28, 38, 0.92);
+      border: 1.8px solid var(--cyan);
+      color: var(--cyan);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      box-shadow: 0 0 16px rgba(0, 212, 255, 0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pin-trap .radar-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .pin-trap:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      z-index: 10;
+    }
+
+    .pin-trap.selected {
+      background: var(--cyan);
+      color: #071319;
+      border-color: #fff;
+      box-shadow: 0 0 22px rgba(0, 212, 255, 0.95);
+      z-index: 11;
+    }
+
+    .pin-trap.selected .radar-dot {
+      background: #071319;
+      box-shadow: none;
+    }
+
+    .edit-mode .pin {
+      cursor: grab;
+    }
+
+    .edit-mode .pin:active {
+      cursor: grabbing;
+    }
+
+    /* Rýchlostný štítok pri pine po výbere auta */
+    .pin-speed-badge {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 5px);
+      transform: translateX(-50%);
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(11, 13, 18, 0.94);
+      border: 1px solid rgba(255, 107, 43, 0.8);
+      color: #ffd5c2;
+      font-size: 0.62rem;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .pin-trap .pin-speed-badge {
+      border-color: rgba(0, 212, 255, 0.9);
+      color: #a5f3fc;
+    }
 
     @media (max-width: 640px) {
-      .wrap { padding: 2rem 1rem 3rem; }
-      th, td { padding: 0.6rem; font-size: 0.82rem; }
-      .card-map { height: 120px; }
-      .map-panel { padding: 0.75rem; }
-      .point-label { padding: 0.1rem 0.4rem; }
-      .detail-head { flex-direction: column; }
+      .pin-turn {
+        width: 24px;
+        height: 24px;
+        font-size: 0.6rem;
+      }
+      .pin-trap {
+        font-size: 0.58rem;
+        padding: 4px 8px;
+      }
+    }
+
+    .car-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(0, 212, 255, 0.09);
+      border-top: 1px solid rgba(0, 212, 255, 0.25);
+      font-size: 0.82rem;
+      color: #c2f6ff;
+    }
+
+    .car-banner.visible {
+      display: flex;
+    }
+
+    /* Panel pre Edit Mode JSON export */
+    .edit-export-box {
+      display: none;
+      padding: 14px 18px;
+      background: #0d1017;
+      border-top: 1px solid rgba(0, 212, 255, 0.35);
+    }
+
+    .edit-export-box.visible {
+      display: block;
+    }
+
+    .edit-export-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: #aaf2ff;
+    }
+
+    .edit-export-box textarea {
+      width: 100%;
+      min-height: 120px;
+      background: #141923;
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      resize: vertical;
+    }
+
+    .copy-feedback {
+      font-size: 0.75rem;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* ===========================
+       6. TABLES
+       =========================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #1f2533;
+      font-size: 0.85rem;
+    }
+
+    th {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.02);
+      white-space: nowrap;
+    }
+
+    tbody tr.clickable {
+      cursor: pointer;
+      transition: background 0.16s ease;
+    }
+
+    tbody tr.clickable:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    tbody tr.selected-car {
+      background: rgba(0, 212, 255, 0.11);
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+
+    .rank-num {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .rank-1 {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.48);
+    }
+
+    .car-cell {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .car-meta {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mono {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-src-gnss {
+      background: rgba(0, 212, 255, 0.12);
+      color: #7eeeff;
+      border-color: rgba(0, 212, 255, 0.35);
+    }
+
+    .badge-src-yt {
+      background: rgba(255, 107, 43, 0.12);
+      color: #fdba74;
+      border-color: rgba(255, 107, 43, 0.35);
+    }
+
+    .badge-conf-high {
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-conf-med {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-verified {
+      background: var(--green-soft);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .badge-unverified {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--muted);
+      border-color: #334155;
+    }
+
+    .sector-accent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .sector-accent.turn {
+      background: var(--orange-soft);
+      color: #fdba74;
+      border: 1px solid rgba(255, 107, 43, 0.45);
+    }
+
+    .sector-accent.trap {
+      background: var(--cyan-soft);
+      color: #7eeeff;
+      border: 1px solid rgba(0, 212, 255, 0.45);
+    }
+
+    .sector-hint {
+      padding: 26px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-note {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--dim);
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="hero">
-      <span class="eyebrow">Motorsport Telemetry</span>
-      <h1>TRACK <span>TELEMETRY</span> &amp; LEADERBOARD</h1>
-      <p class="subtitle">Slovakia &amp; Czech Republic Circuit Database</p>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M4 17L9 7L14 13L20 6" stroke="#ff6b2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9" cy="7" r="2.2" fill="#00d4ff"/>
+            <circle cx="20" cy="6" r="2.2" fill="#ff6b2b"/>
+          </svg>
+        </div>
+        <div>
+          <h1>TRACK TELEMETRY &amp; LEADERBOARD</h1>
+          <p>Slovakia &amp; Czech Republic Circuit Database</p>
+        </div>
+      </div>
+      <div class="topbar-status">
+        <span class="pill"><span class="dot-live"></span> 3 okruhy aktívne</span>
+        <span class="pill">ESP32-S3 + 10Hz GNSS</span>
+      </div>
     </header>
 
-    <section class="cards" id="cards" aria-label="Výber okruhu"></section>
+    <!-- HOME DASHBOARD: 3 CIRCUIT CARDS -->
+    <section id="cards-section">
+      <div class="section-head">
+        <h2>Vyberte okruh</h2>
+        <span>Kliknutím na kartu otvoríte interaktívnu mapu s vašimi podkladmi z /tracks/</span>
+      </div>
+      <div id="cards-grid" class="cards-grid"></div>
+    </section>
 
-    <div class="detail" id="detail">
-      <div id="detail-inner"></div>
+    <!-- EXPANDED CIRCUIT DETAIL -->
+    <section id="detail-panel" class="detail-panel" aria-live="polite">
+      <div class="detail-toolbar">
+        <div class="toolbar-left">
+          <button id="btn-back" class="btn-ghost" type="button">← Späť na prehľad</button>
+          <div>
+            <strong id="active-circuit-name" style="font-size: 1rem;"></strong>
+            <div id="active-circuit-meta" style="font-size: 0.76rem; color: var(--muted);"></div>
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <div id="switch-tabs" class="switch-tabs"></div>
+          <button id="btn-edit-mode" class="btn-ghost btn-edit" type="button">Upraviť polohu bodov</button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE IMAGE MAP -->
+      <div class="panel-box">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Interaktívna mapa okruhu</div>
+            <div class="panel-sub" id="map-sub-hint">Kliknite na zákrutu (T) alebo Speed Trap pre rozbalenie porovnávacej tabuľky</div>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><span class="dot-turn"></span> Zákruta</span>
+            <span class="legend-item"><span class="dot-trap"></span> Speed Trap</span>
+          </div>
+        </div>
+
+        <div id="map-wrapper" class="map-wrapper">
+          <img id="detail-track-img" class="track-bg" alt="Mapa okruhu" />
+          <div id="detail-img-fallback" class="img-fallback">
+            <strong id="fallback-title">Mapa okruhu</strong>
+            <span>Obrázok zatiaľ nie je dostupný v offline náhľade</span>
+            <code id="fallback-path">/tracks/slovakia-ring-v4.jpg</code>
+          </div>
+          <div id="map-overlay" class="map-overlay"></div>
+        </div>
+
+        <div id="car-banner" class="car-banner">
+          <span id="car-banner-text"></span>
+          <button id="btn-clear-car" class="btn-ghost" style="padding: 4px 10px; font-size: 0.74rem;" type="button">Skryť štítky</button>
+        </div>
+
+        <div id="edit-export-box" class="edit-export-box">
+          <div class="edit-export-head">
+            <span><strong>Režim úpravy aktívny:</strong> Potiahnite ľubovoľný bod (T alebo Speed Trap) presne nad zákrutu na obrázku.</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="copy-feedback" class="copy-feedback"></span>
+              <button id="btn-copy-json" class="btn-ghost" style="padding: 6px 12px; font-size: 0.75rem;" type="button">Kopírovať JSON súradnice</button>
+            </div>
+          </div>
+          <textarea id="coords-json" readonly aria-label="Export JSON súradníc"></textarea>
+        </div>
+      </div>
+
+      <!-- EXPANDED CORNER / SPEED TRAP DETAIL TABLE -->
+      <div class="panel-box">
+        <div class="panel-header">
+          <div>
+            <div id="sector-title" class="panel-title">DETAIL: Vyberte bod na mape</div>
+            <div id="sector-subtitle" class="panel-sub">Kliknutím na zákrutu alebo rovinku sa zobrazí porovnanie áut</div>
+          </div>
+          <span id="sector-badge" class="sector-accent turn">Zákruta</span>
+        </div>
+        <div id="sector-body">
+          <div class="sector-hint">Vyberte ľubovoľnú zákrutu alebo Speed Trap na mape vyššie.</div>
+        </div>
+      </div>
+
+      <!-- MAIN LEADERBOARD -->
+      <div class="panel-box">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Hlavný rebríček (Leaderboard)</div>
+            <div class="panel-sub">Kliknutím na riadok auta sa na mape zobrazia jeho rýchlosti pri každej zákrute a Speed Trape</div>
+          </div>
+          <span class="pill" id="lb-count">0 vozidiel</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Auto</th>
+                <th>Čas kola</th>
+                <th>Vmax (km/h)</th>
+                <th>Max G</th>
+                <th>source_type</th>
+                <th>confidence</th>
+                <th>verified</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      Track Telemetry &amp; Leaderboard • Pripravené pre GitHub &amp; Cloudflare Pages/Workers
     </div>
   </div>
-  <script type="module" src="./js/app.js"></script>
+
+  <script>
+    /* ==============================================================
+       1. DATABÁZA OKRUHOV (Cesty na /tracks/*.jpg + percentuálne piny)
+       ============================================================== */
+    const CIRCUITS = [
+      {
+        id: "slovakia-ring-v4",
+        name: "Slovakia Ring (Variant 4)",
+        shortName: "Slovakia Ring",
+        country: "SK",
+        flag: "🇸🇰",
+        lengthLabel: "5 922 m",
+        turnsCount: 14,
+        trapsCount: 2,
+        mapImage: "/tracks/slovakia-ring-v4.jpg",
+        turns: [
+          { id: "T1",  x: 11, y: 84, r: 1.00 },
+          { id: "T2",  x: 22, y: 20, r: 1.25 },
+          { id: "T3",  x: 78, y: 31, r: 0.92 },
+          { id: "T4",  x: 47, y: 36, r: 1.08 },
+          { id: "T5",  x: 35, y: 40, r: 0.98 },
+          { id: "T6",  x: 37, y: 52, r: 0.95 },
+          { id: "T7",  x: 29, y: 49, r: 1.02 },
+          { id: "T8",  x: 25, y: 63, r: 0.94 },
+          { id: "T9",  x: 55, y: 56, r: 1.06 },
+          { id: "T10", x: 51, y: 62, r: 0.90 },
+          { id: "T11", x: 61, y: 59, r: 1.05 },
+          { id: "T12", x: 72, y: 74, r: 0.96 },
+          { id: "T13", x: 85, y: 60, r: 1.01 },
+          { id: "T14", x: 75, y: 84, r: 1.12 }
+        ],
+        traps: [
+          { id: "ST1", label: "Speed Trap 1", sub: "Cieľová rovinka", x: 58, y: 90, baseSpeed: 248 },
+          { id: "ST2", label: "Speed Trap 2", sub: "Zadná rovinka",   x: 58, y: 24, baseSpeed: 224 }
+        ],
+        cars: [
+          {
+            id: "sk-gt4",
+            name: "Porsche Cayman GT4",
+            driver: "982 • Cup2",
+            lap: "2:11.8",
+            vmax: 258,
+            maxG: 1.48,
+            source_type: "esp32-gnss",
+            confidence: "high",
+            verified: true,
+            speedFactor: 1.04,
+            gFactor: 1.06
+          },
+          {
+            id: "sk-m2",
+            name: "BMW M2 Competition",
+            driver: "F87 • PS4S",
+            lap: "2:16.4",
+            vmax: 242,
+            maxG: 1.32,
+            source_type: "youtube-derived",
+            confidence: "medium",
+            verified: false,
+            speedFactor: 0.96,
+            gFactor: 0.94
+          }
+        ]
+      },
+      {
+        id: "most",
+        name: "Autodrom Most",
+        shortName: "Most",
+        country: "CZ",
+        flag: "🇨🇿",
+        lengthLabel: "4 212 m",
+        turnsCount: 21,
+        trapsCount: 2,
+        mapImage: "/tracks/most.jpg",
+        turns: [
+          { id: "T1",  x: 19, y: 31, r: 0.90 },
+          { id: "T2",  x: 29, y: 45, r: 0.94 },
+          { id: "T3",  x: 29, y: 60, r: 1.02 },
+          { id: "T4",  x: 34, y: 58, r: 0.98 },
+          { id: "T5",  x: 44, y: 43, r: 1.05 },
+          { id: "T6",  x: 46, y: 56, r: 0.92 },
+          { id: "T7",  x: 54, y: 61, r: 0.96 },
+          { id: "T8",  x: 63, y: 58, r: 0.88 },
+          { id: "T9",  x: 66, y: 60, r: 0.94 },
+          { id: "T10", x: 70, y: 59, r: 1.00 },
+          { id: "T11", x: 77, y: 64, r: 1.08 },
+          { id: "T12", x: 90, y: 80, r: 1.04 },
+          { id: "T13", x: 84, y: 71, r: 1.12 },
+          { id: "T14", x: 42, y: 76, r: 1.02 },
+          { id: "T15", x: 18, y: 60, r: 0.95 },
+          { id: "T16", x: 10, y: 55, r: 0.92 },
+          { id: "T17", x: 24, y: 74, r: 1.06 },
+          { id: "T18", x: 72, y: 53, r: 0.98 },
+          { id: "T19", x: 74, y: 45, r: 0.94 },
+          { id: "T20", x: 84, y: 45, r: 1.04 },
+          { id: "T21", x: 88, y: 31, r: 0.96 }
+        ],
+        traps: [
+          { id: "ST1", label: "Speed Trap 1", sub: "Cieľová rovinka", x: 64, y: 27, baseSpeed: 236 },
+          { id: "ST2", label: "Speed Trap 2", sub: "Zadná rovinka",   x: 59, y: 78, baseSpeed: 214 }
+        ],
+        cars: [
+          {
+            id: "most-gt3rs",
+            name: "Porsche 911 GT3 RS",
+            driver: "992 • Trofeo R",
+            lap: "1:38.2",
+            vmax: 249,
+            maxG: 1.62,
+            source_type: "esp32-gnss",
+            confidence: "high",
+            verified: true,
+            speedFactor: 1.06,
+            gFactor: 1.10
+          },
+          {
+            id: "most-tcr",
+            name: "TCR Cup",
+            driver: "2.0T • Slick",
+            lap: "1:41.9",
+            vmax: 232,
+            maxG: 1.54,
+            source_type: "esp32-gnss",
+            confidence: "high",
+            verified: true,
+            speedFactor: 1.00,
+            gFactor: 1.03
+          },
+          {
+            id: "most-m4",
+            name: "BMW M4 Competition",
+            driver: "G82 • Cup2",
+            lap: "1:44.5",
+            vmax: 238,
+            maxG: 1.36,
+            source_type: "youtube-derived",
+            confidence: "medium",
+            verified: false,
+            speedFactor: 0.95,
+            gFactor: 0.92
+          }
+        ]
+      },
+      {
+        id: "brno",
+        name: "Automotodrom Brno",
+        shortName: "Brno",
+        country: "CZ",
+        flag: "🇨🇿",
+        lengthLabel: "5 403 m",
+        turnsCount: 14,
+        trapsCount: 2,
+        mapImage: "/tracks/brno.jpg",
+        turns: [
+          { id: "T1",  x: 10, y: 58, r: 0.92 },
+          { id: "T2",  x: 17, y: 48, r: 1.05 },
+          { id: "T3",  x: 22, y: 50, r: 0.96 },
+          { id: "T4",  x: 46, y: 50, r: 0.98 },
+          { id: "T5",  x: 38, y: 36, r: 0.94 },
+          { id: "T6",  x: 64, y: 24, r: 0.90 },
+          { id: "T7",  x: 64, y: 37, r: 1.02 },
+          { id: "T8",  x: 68, y: 52, r: 1.00 },
+          { id: "T9",  x: 72, y: 41, r: 1.06 },
+          { id: "T10", x: 90, y: 69, r: 0.92 },
+          { id: "T11", x: 75, y: 67, r: 1.00 },
+          { id: "T12", x: 72, y: 76, r: 0.95 },
+          { id: "T13", x: 49, y: 70, r: 1.02 },
+          { id: "T14", x: 46, y: 83, r: 0.94 }
+        ],
+        traps: [
+          { id: "ST1", label: "Speed Trap 1", sub: "Cieľová rovinka",  x: 38, y: 66, baseSpeed: 242 },
+          { id: "ST2", label: "Speed Trap 2", sub: "Rovinka pod lesom", x: 81, y: 40, baseSpeed: 222 }
+        ],
+        cars: [
+          {
+            id: "brno-gt3",
+            name: "Porsche 911 GT3",
+            driver: "992 • Cup2 R",
+            lap: "2:12.4",
+            vmax: 254,
+            maxG: 1.52,
+            source_type: "esp32-gnss",
+            confidence: "high",
+            verified: true,
+            speedFactor: 1.05,
+            gFactor: 1.07
+          },
+          {
+            id: "brno-m3cs",
+            name: "BMW M3 CS",
+            driver: "G80 • Cup2",
+            lap: "2:19.8",
+            vmax: 241,
+            maxG: 1.38,
+            source_type: "youtube-derived",
+            confidence: "medium",
+            verified: false,
+            speedFactor: 0.98,
+            gFactor: 0.96
+          },
+          {
+            id: "brno-a110",
+            name: "Alpine A110S",
+            driver: "1.8T • Cup2",
+            lap: "2:22.1",
+            vmax: 229,
+            maxG: 1.42,
+            source_type: "youtube-derived",
+            confidence: "medium",
+            verified: false,
+            speedFactor: 0.94,
+            gFactor: 0.99
+          }
+        ]
+      }
+    ];
+
+    /* ==============================================================
+       2. STAV APLIKÁCIE
+       ============================================================== */
+    const state = {
+      activeCircuitId: null,
+      selectedPoint: null,
+      selectedCarId: null,
+      editMode: false
+    };
+
+    function getTurnSpeed(car, turn) {
+      return Math.round((88 + (turn.r * 38)) * car.speedFactor);
+    }
+
+    function getTurnG(car, turn) {
+      const val = (1.02 + (1.18 - turn.r) * 0.55) * car.gFactor;
+      return Math.max(0.82, Math.min(1.85, val)).toFixed(2);
+    }
+
+    function getTrapSpeed(car, trap) {
+      if (trap.id === "ST1") return car.vmax;
+      return Math.round(trap.baseSpeed * car.speedFactor);
+    }
+
+    function getActiveCircuit() {
+      return CIRCUITS.find(c => c.id === state.activeCircuitId) || null;
+    }
+
+    /* ==============================================================
+       3. HOME DASHBOARD KARTY (s onerror fallbackom)
+       ============================================================== */
+    function renderCards() {
+      const grid = document.getElementById("cards-grid");
+      grid.innerHTML = CIRCUITS.map(c => {
+        const isActive = state.activeCircuitId === c.id;
+        return `
+          <button type="button" class="circuit-card ${isActive ? "active" : ""}" data-circuit-id="${c.id}">
+            <div class="card-top">
+              <div>
+                <div class="card-title">${c.name}</div>
+                <div class="card-sub">${c.country === "SK" ? "Slovensko" : "Česká republika"} • Interaktívna mapa</div>
+              </div>
+              <span class="flag-badge">${c.flag} ${c.country}</span>
+            </div>
+
+            <div class="card-preview">
+              <img
+                src="${c.mapImage}"
+                alt="${c.name}"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+              <div class="img-fallback">
+                <strong>${c.name}</strong>
+                <span>Offline náhľad (obrázok nenájdený)</span>
+                <code>${c.mapImage}</code>
+              </div>
+            </div>
+
+            <div class="card-stats">
+              <div class="stat-box">
+                <div class="val">${c.lengthLabel}</div>
+                <div class="lbl">Dĺžka</div>
+              </div>
+              <div class="stat-box">
+                <div class="val">${c.turnsCount}</div>
+                <div class="lbl">Zákrut</div>
+              </div>
+              <div class="stat-box">
+                <div class="val">${c.trapsCount}</div>
+                <div class="lbl">Speed Trapy</div>
+              </div>
+            </div>
+
+            <div class="card-btn">${isActive ? "Aktívny okruh" : "Otvoriť telemetriu →"}</div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".circuit-card").forEach(btn => {
+        btn.addEventListener("click", () => openCircuit(btn.dataset.circuitId));
+      });
+    }
+
+    /* ==============================================================
+       4. OTVORENIE A PREPÍNANIE OKRUHU
+       ============================================================== */
+    function openCircuit(circuitId) {
+      state.activeCircuitId = circuitId;
+      state.selectedCarId = null;
+      const c = getActiveCircuit();
+      state.selectedPoint = { type: "turn", id: c.turns[0].id };
+
+      renderCards();
+      renderDetail();
+
+      const panel = document.getElementById("detail-panel");
+      panel.classList.add("open");
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function closeCircuit() {
+      state.activeCircuitId = null;
+      state.selectedPoint = null;
+      state.selectedCarId = null;
+      state.editMode = false;
+      updateEditUI();
+      document.getElementById("detail-panel").classList.remove("open");
+      renderCards();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderDetail() {
+      const c = getActiveCircuit();
+      if (!c) return;
+
+      document.getElementById("active-circuit-name").textContent = `${c.flag} ${c.name}`;
+      document.getElementById("active-circuit-meta").textContent = `${c.lengthLabel} • ${c.turnsCount} zákrut • ${c.trapsCount} Speed Trapy`;
+
+      // Rýchle prepínače okruhov
+      const tabs = document.getElementById("switch-tabs");
+      tabs.innerHTML = CIRCUITS.map(item => `
+        <button type="button" class="switch-tab ${item.id === c.id ? "active" : ""}" data-switch-id="${item.id}">
+          ${item.flag} ${item.shortName}
+        </button>
+      `).join("");
+      tabs.querySelectorAll(".switch-tab").forEach(btn => {
+        btn.addEventListener("click", () => openCircuit(btn.dataset.switchId));
+      });
+
+      // Načítanie reálneho obrázku s fallbackom
+      const img = document.getElementById("detail-track-img");
+      const fb = document.getElementById("detail-img-fallback");
+      document.getElementById("fallback-title").textContent = c.name;
+      document.getElementById("fallback-path").textContent = c.mapImage;
+      img.style.display = "block";
+      fb.style.display = "none";
+      img.onerror = () => {
+        img.style.display = "none";
+        fb.style.display = "flex";
+      };
+      img.src = c.mapImage;
+
+      renderOverlayPins(c);
+      renderSectorTable(c);
+      renderLeaderboard(c);
+      updateCoordsExport(c);
+    }
+
+    /* ==============================================================
+       5. INTERAKTÍVNE PERCENTUÁLNE PINY + DRAG & DROP EDIT MODE
+       ============================================================== */
+    function renderOverlayPins(c) {
+      const overlay = document.getElementById("map-overlay");
+      const selectedCar = c.cars.find(car => car.id === state.selectedCarId) || null;
+
+      const turnsHtml = c.turns.map(t => {
+        const isSelected = state.selectedPoint && state.selectedPoint.type === "turn" && state.selectedPoint.id === t.id;
+        const speedBadge = selectedCar
+          ? `<span class="pin-speed-badge">${getTurnSpeed(selectedCar, t)} km/h</span>`
+          : "";
+        return `
+          <div
+            class="pin pin-turn ${isSelected ? "selected" : ""}"
+            style="left: ${t.x}%; top: ${t.y}%;"
+            data-type="turn"
+            data-id="${t.id}"
+            title="Zákruta ${t.id}"
+          >${t.id}${speedBadge}</div>
+        `;
+      }).join("");
+
+      const trapsHtml = c.traps.map(tr => {
+        const isSelected = state.selectedPoint && state.selectedPoint.type === "trap" && state.selectedPoint.id === tr.id;
+        const speedBadge = selectedCar
+          ? `<span class="pin-speed-badge">${getTrapSpeed(selectedCar, tr)} km/h</span>`
+          : "";
+        return `
+          <div
+            class="pin pin-trap ${isSelected ? "selected" : ""}"
+            style="left: ${tr.x}%; top: ${tr.y}%;"
+            data-type="trap"
+            data-id="${tr.id}"
+            title="${tr.label} — ${tr.sub}"
+          ><span class="radar-dot"></span>${tr.id === "ST1" ? "ST1" : "ST2"}: ${tr.sub}${speedBadge}</div>
+        `;
+      }).join("");
+
+      overlay.innerHTML = turnsHtml + trapsHtml;
+
+      // Klik / drag udalosti na piny
+      overlay.querySelectorAll(".pin").forEach(pin => {
+        pin.addEventListener("pointerdown", e => {
+          const type = pin.dataset.type;
+          const id = pin.dataset.id;
+
+          if (!state.editMode) {
+            state.selectedPoint = { type, id };
+            renderOverlayPins(c);
+            renderSectorTable(c);
+            return;
+          }
+
+          // Drag & Drop v Edit Mode
+          e.preventDefault();
+          pin.setPointerCapture(e.pointerId);
+          const wrapperRect = document.getElementById("map-wrapper").getBoundingClientRect();
+          const list = type === "turn" ? c.turns : c.traps;
+          const targetObj = list.find(item => item.id === id);
+
+          const onMove = ev => {
+            const xPct = ((ev.clientX - wrapperRect.left) / wrapperRect.width) * 100;
+            const yPct = ((ev.clientY - wrapperRect.top) / wrapperRect.height) * 100;
+            targetObj.x = Math.max(2, Math.min(98, Math.round(xPct * 10) / 10));
+            targetObj.y = Math.max(2, Math.min(98, Math.round(yPct * 10) / 10));
+            pin.style.left = `${targetObj.x}%`;
+            pin.style.top = `${targetObj.y}%`;
+            updateCoordsExport(c);
+          };
+
+          const onUp = () => {
+            pin.removeEventListener("pointermove", onMove);
+            pin.removeEventListener("pointerup", onUp);
+          };
+
+          pin.addEventListener("pointermove", onMove);
+          pin.addEventListener("pointerup", onUp);
+        });
+      });
+
+      // Horný banner vybraného auta
+      const banner = document.getElementById("car-banner");
+      if (selectedCar) {
+        document.getElementById("car-banner-text").innerHTML =
+          `Zobrazené rýchlosti na mape pre: <strong>${selectedCar.name}</strong> (${selectedCar.lap})`;
+        banner.classList.add("visible");
+      } else {
+        banner.classList.remove("visible");
+      }
+    }
+
+    function updateEditUI() {
+      const btn = document.getElementById("btn-edit-mode");
+      const wrapper = document.getElementById("map-wrapper");
+      const exportBox = document.getElementById("edit-export-box");
+      const hint = document.getElementById("map-sub-hint");
+
+      btn.classList.toggle("active", state.editMode);
+      btn.textContent = state.editMode ? "Ukončiť úpravu bodov" : "Upraviť polohu bodov";
+      wrapper.classList.toggle("edit-mode", state.editMode);
+      exportBox.classList.toggle("visible", state.editMode);
+      hint.textContent = state.editMode
+        ? "EDIT MODE: Potiahnite body myšou/prstom na presnú polohu zákrut a skopírujte JSON"
+        : "Kliknite na zákrutu (T) alebo Speed Trap pre rozbalenie porovnávacej tabuľky";
+    }
+
+    function updateCoordsExport(c) {
+      if (!c) return;
+      const exportData = {
+        id: c.id,
+        mapImage: c.mapImage,
+        turns: c.turns.map(t => ({ id: t.id, x: t.x, y: t.y })),
+        traps: c.traps.map(tr => ({ id: tr.id, sub: tr.sub, x: tr.x, y: tr.y }))
+      };
+      document.getElementById("coords-json").value = JSON.stringify(exportData, null, 2);
+    }
+
+    /* ==============================================================
+       6. POROVNÁVACIA TABUĽKA PRE ZÁKRUTU / SPEED TRAP
+       ============================================================== */
+    function renderSectorTable(c) {
+      const titleEl = document.getElementById("sector-title");
+      const subEl = document.getElementById("sector-subtitle");
+      const badgeEl = document.getElementById("sector-badge");
+      const bodyEl = document.getElementById("sector-body");
+
+      if (!state.selectedPoint) {
+        titleEl.textContent = "DETAIL: Vyberte bod na mape";
+        subEl.textContent = "Kliknutím na zákrutu alebo rovinku sa zobrazí tabuľka";
+        bodyEl.innerHTML = `<div class="sector-hint">Vyberte ľubovoľnú zákrutu alebo Speed Trap na mape vyššie.</div>`;
+        return;
+      }
+
+      if (state.selectedPoint.type === "turn") {
+        const turn = c.turns.find(t => t.id === state.selectedPoint.id);
+        titleEl.textContent = `DETAIL: Zákruta ${turn.id} — Prejazdové rýchlosti & G-sily`;
+        subEl.textContent = `${c.name} • Porovnanie áut`;
+        badgeEl.className = "sector-accent turn";
+        badgeEl.textContent = "Zákruta";
+
+        const rows = c.cars
+          .map(car => ({
+            car,
+            speed: getTurnSpeed(car, turn),
+            g: getTurnG(car, turn)
+          }))
+          .sort((a, b) => b.speed - a.speed);
+
+        bodyEl.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Auto</th>
+                  <th>Čas kola</th>
+                  <th>Rýchlosť (km/h)</th>
+                  <th>Odhadované preťaženie (G)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r, i) => `
+                  <tr class="${state.selectedCarId === r.car.id ? "selected-car" : ""}">
+                    <td><span class="rank-num ${i === 0 ? "rank-1" : ""}">${i + 1}</span></td>
+                    <td class="car-cell">${r.car.name}</td>
+                    <td class="mono">${r.car.lap}</td>
+                    <td class="mono" style="color: #fdba74;">${r.speed} km/h</td>
+                    <td class="mono" style="color: #6ee7b7;">${r.g} G</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        const trap = c.traps.find(t => t.id === state.selectedPoint.id);
+        titleEl.textContent = `DETAIL: Speed Trap — Maximálna rýchlosť`;
+        subEl.textContent = `${trap.label}: ${trap.sub} (${c.shortName})`;
+        badgeEl.className = "sector-accent trap";
+        badgeEl.textContent = "Speed Trap";
+
+        const rows = c.cars
+          .map(car => ({
+            car,
+            speed: getTrapSpeed(car, trap)
+          }))
+          .sort((a, b) => b.speed - a.speed);
+
+        bodyEl.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Auto</th>
+                  <th>Čas kola</th>
+                  <th>Max. rýchlosť (km/h)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r, i) => `
+                  <tr class="${state.selectedCarId === r.car.id ? "selected-car" : ""}">
+                    <td><span class="rank-num ${i === 0 ? "rank-1" : ""}">${i + 1}</span></td>
+                    <td class="car-cell">${r.car.name}</td>
+                    <td class="mono">${r.car.lap}</td>
+                    <td class="mono" style="color: #7eeeff;">${r.speed} km/h</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    /* ==============================================================
+       7. HLAVNÝ REBRÍČEK (LEADERBOARD)
+       ============================================================== */
+    function renderLeaderboard(c) {
+      const tbody = document.getElementById("leaderboard-body");
+      document.getElementById("lb-count").textContent = `${c.cars.length} vozidiel`;
+
+      tbody.innerHTML = c.cars.map((car, i) => {
+        const isSelected = state.selectedCarId === car.id;
+        const srcBadge = car.source_type === "esp32-gnss"
+          ? `<span class="badge badge-src-gnss">esp32-gnss</span>`
+          : `<span class="badge badge-src-yt">youtube-derived</span>`;
+        const confBadge = car.confidence === "high"
+          ? `<span class="badge badge-conf-high">high</span>`
+          : `<span class="badge badge-conf-med">medium</span>`;
+        const verBadge = car.verified
+          ? `<span class="badge badge-verified">✓ verified</span>`
+          : `<span class="badge badge-unverified">unverified</span>`;
+
+        return `
+          <tr class="clickable ${isSelected ? "selected-car" : ""}" data-car-id="${car.id}">
+            <td><span class="rank-num ${i === 0 ? "rank-1" : ""}">${i + 1}</span></td>
+            <td>
+              <span class="car-cell">${car.name}</span>
+              <span class="car-meta">${car.driver}</span>
+            </td>
+            <td class="mono">${car.lap}</td>
+            <td class="mono" style="color: #7eeeff;">${car.vmax}</td>
+            <td class="mono" style="color: #6ee7b7;">${car.maxG.toFixed(2)} G</td>
+            <td>${srcBadge}</td>
+            <td>${confBadge}</td>
+            <td>${verBadge}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr.clickable").forEach(row => {
+        row.addEventListener("click", () => {
+          const cid = row.dataset.carId;
+          state.selectedCarId = state.selectedCarId === cid ? null : cid;
+          renderOverlayPins(c);
+          renderSectorTable(c);
+          renderLeaderboard(c);
+        });
+      });
+    }
+
+    /* ==============================================================
+       8. GLOBÁLNE OVLÁDAČE
+       ============================================================== */
+    document.getElementById("btn-back").addEventListener("click", closeCircuit);
+
+    document.getElementById("btn-clear-car").addEventListener("click", () => {
+      const c = getActiveCircuit();
+      state.selectedCarId = null;
+      if (c) {
+        renderOverlayPins(c);
+        renderSectorTable(c);
+        renderLeaderboard(c);
+      }
+    });
+
+    document.getElementById("btn-edit-mode").addEventListener("click", () => {
+      state.editMode = !state.editMode;
+      updateEditUI();
+      const c = getActiveCircuit();
+      if (c) updateCoordsExport(c);
+    });
+
+    document.getElementById("btn-copy-json").addEventListener("click", () => {
+      const ta = document.getElementById("coords-json");
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      try {
+        document.execCommand("copy");
+        const fb = document.getElementById("copy-feedback");
+        fb.textContent = "✓ Skopírované!";
+        setTimeout(() => { fb.textContent = ""; }, 2200);
+      } catch (e) {
+        document.getElementById("copy-feedback").textContent = "Skopírujte text cez Ctrl+C";
+      }
+    });
+
+    /* Štart */
+    renderCards();
+  </script>
 </body>
 </html>
