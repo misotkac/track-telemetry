@@ -444,6 +444,36 @@
       box-shadow: 0 0 14px rgba(0, 212, 255, 0.25);
     }
 
+    .filter-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .filter-btn.active {
+      background: rgba(0, 212, 255, 0.16);
+      border-color: var(--cyan);
+      color: #9beeff;
+    }
+
     .switch-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -945,7 +975,7 @@
     <section id="cards-section">
       <div class="section-head">
         <h2>Vyberte okruh</h2>
-        <span>Kliknutím na kartu otvoríte interaktívnu mapu s vašimi podkladmi z /tracks/</span>
+        <span>Kliknutím na kartu otvoríte interaktívnu mapu s vašimi podkladmi z /public/tracks/</span>
       </div>
       <div id="cards-grid" class="cards-grid"></div>
     </section>
@@ -954,7 +984,7 @@
     <section id="detail-panel" class="detail-panel" aria-live="polite">
       <div class="detail-toolbar">
         <div class="toolbar-left">
-          <button id="btn-back" class="btn-ghost" type="button">← Späť na prehľad</button>
+          <button id="btn-back" class="btn-ghost" type="button">← Späť na výber okruhov</button>
           <div>
             <strong id="active-circuit-name" style="font-size: 1rem;"></strong>
             <div id="active-circuit-meta" style="font-size: 0.76rem; color: var(--muted);"></div>
@@ -984,7 +1014,7 @@
           <div id="detail-img-fallback" class="img-fallback">
             <strong id="fallback-title">Mapa okruhu</strong>
             <span>Obrázok zatiaľ nie je dostupný v offline náhľade</span>
-            <code id="fallback-path">/tracks/slovakia-ring-v4.jpg</code>
+            <code id="fallback-path">/public/tracks/slovakia-ring-v4.jpg</code>
           </div>
           <div id="map-overlay" class="map-overlay"></div>
         </div>
@@ -1027,7 +1057,14 @@
             <div class="panel-title">Hlavný rebríček (Leaderboard)</div>
             <div class="panel-sub">Kliknutím na riadok auta sa na mape zobrazia jeho rýchlosti pri každej zákrute a Speed Trape</div>
           </div>
-          <span class="pill" id="lb-count">0 vozidiel</span>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <div class="filter-pills" id="category-filters" role="group" aria-label="Filter kategórií">
+              <button type="button" class="filter-btn active" data-filter="all">Všetky</button>
+              <button type="button" class="filter-btn" data-filter="car">Autá</button>
+              <button type="button" class="filter-btn" data-filter="bike">Motorky</button>
+            </div>
+            <span class="pill" id="lb-count">0 vozidiel</span>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -1056,7 +1093,7 @@
 
   <script>
     /* ==============================================================
-       1. DATABÁZA OKRUHOV (Cesty na /tracks/*.jpg + percentuálne piny)
+       1. DATABÁZA OKRUHOV (Cesty na /public/tracks/*.jpg + percentuálne piny)
        ============================================================== */
     const CIRCUITS = [
       {
@@ -1068,7 +1105,7 @@
         lengthLabel: "5 922 m",
         turnsCount: 14,
         trapsCount: 2,
-        mapImage: "/tracks/slovakia-ring-v4.jpg",
+        mapImage: "/public/tracks/slovakia-ring-v4.jpg",
         turns: [
           { id: "T1",  x: 11, y: 84, r: 1.00 },
           { id: "T2",  x: 22, y: 20, r: 1.25 },
@@ -1127,7 +1164,7 @@
         lengthLabel: "4 212 m",
         turnsCount: 21,
         trapsCount: 2,
-        mapImage: "/tracks/most.jpg",
+        mapImage: "/public/tracks/most.jpg",
         turns: [
           { id: "T1",  x: 19, y: 31, r: 0.90 },
           { id: "T2",  x: 29, y: 45, r: 0.94 },
@@ -1206,7 +1243,7 @@
         lengthLabel: "5 403 m",
         turnsCount: 14,
         trapsCount: 2,
-        mapImage: "/tracks/brno.jpg",
+        mapImage: "/public/tracks/brno.jpg",
         turns: [
           { id: "T1",  x: 10, y: 58, r: 0.92 },
           { id: "T2",  x: 17, y: 48, r: 1.05 },
@@ -1278,11 +1315,13 @@
       activeCircuitId: null,
       selectedPoint: null,
       selectedCarId: null,
+      categoryFilter: "all",
       editMode: false
     };
 
-    function getTurnSpeed(car, turn) {
-      return Math.round((88 + (turn.r * 38)) * car.speedFactor);
+    function getFilteredCars(c) {
+      if (state.categoryFilter === "all") return c.cars;
+      return c.cars.filter(car => (car.category || "car") === state.categoryFilter);
     }
 
     function getTurnG(car, turn) {
@@ -1640,9 +1679,21 @@
        ============================================================== */
     function renderLeaderboard(c) {
       const tbody = document.getElementById("leaderboard-body");
-      document.getElementById("lb-count").textContent = `${c.cars.length} vozidiel`;
+      const list = getFilteredCars(c);
+      document.getElementById("lb-count").textContent = `${list.length} vozidiel`;
 
-      tbody.innerHTML = c.cars.map((car, i) => {
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; color: var(--muted); padding: 24px;">
+              V tejto kategórii zatiaľ nie sú žiadne záznamy pre ${c.shortName}.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map((car, i) => {
         const isSelected = state.selectedCarId === car.id;
         const srcBadge = car.source_type === "esp32-gnss"
           ? `<span class="badge badge-src-gnss">esp32-gnss</span>`
@@ -1686,6 +1737,17 @@
        8. GLOBÁLNE OVLÁDAČE
        ============================================================== */
     document.getElementById("btn-back").addEventListener("click", closeCircuit);
+
+    document.querySelectorAll("#category-filters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.categoryFilter = btn.dataset.filter;
+        document.querySelectorAll("#category-filters .filter-btn").forEach(b => {
+          b.classList.toggle("active", b === btn);
+        });
+        const c = getActiveCircuit();
+        if (c) renderLeaderboard(c);
+      });
+    });
 
     document.getElementById("btn-clear-car").addEventListener("click", () => {
       const c = getActiveCircuit();
