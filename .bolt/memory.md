@@ -2,12 +2,11 @@
 
 ## Product intent & audience
 
-- Webová aplikácia so závodným rebríčkom pre okruh Slovakia Ring (Orechová Potôň, 5,922 km, 16 zákrut).
-- Kľúčová funkcia: tabuľka pretekárov (rebríček) sa zobrazí hneď po načítaní; kliknutím na riadok (alebo Enter/medzerník) sa rozbalia detaily jednotlivých zákrut s rýchlosťami a vizuálnymi lištami.
-- Dáta sa načítavajú z dvoch JSON súborov: `slovakia-ring-v4.json` (primárne dáta okruhu) a `youtube-derived.json` (dáta odvodené z YouTube OCR); načítavajú sa paralelne.
-- Dátová integrita: každá položka nesie `source_type`, `confidence` a `verified` — polia sa musia zachovať a zobrazujú sa ako odznaky (neoverené YouTube OCR dáta majú žltý odznak, nízka confidence sa uvádza vedľa).
-- Interaktívna mapa okruhu: podkladom je obrázok z repozitára (`slovakia-ring-v4.jpg`, `most.jpg`, `brno.jpg`) určený poľom `mapImage` v dátach okruhu; pri chýbajúcom obrázku jednoduchý fallback s ID okruhu.
-- Interakcia s mapou: bez bodiek na kruhu trate — iba klikacie textové štítky (T1, T11, ST1…) ovládané aj klávesnicou; kliknutie vyroluje pod mapou porovnávaciu tabuľku rýchlostí a G-síl; opakovaný klik zatvorí. Vybraný štítok sa zafarbí (oranžový = zákruty, modrý = Speed Trapy). Pri rozbalenom aute v rebríčku sa pri štítkoch zobrazujú rýchlosti v km/h.
+- Webová aplikácia so závodnými rebríčekmi pre okruhy (primárne Slovakia Ring, Orechová Potôň, 5,922 km, 16 zákrut); zvažuje sa rozšírenie o ďalšie okruhy.
+- Kľúčová funkcia: rebríček pretekárov sa zobrazí hneď po načítaní; kliknutím na riadok (alebo Enter/medzerník) sa rozbalia detaily zákrut s rýchlosťami, vizuálnymi lištami a veľkou mapou okruhu s klikateľnými štítkami zákrut.
+- Úvodná stránka obsahuje karty okruhov s náhľadmi tratí.
+- Dáta sa načítavajú z JSON súborov (`slovakia-ring-v4.json`, `youtube-derived.json`, `data/tracks/`, `data/laps/`) paralelne; mapy okruhov sa zobrazujú z obrázkov uložených v repozitári (`public/tracks/*.jpg`).
+- Dátová integrita: položky nesú `source_type`, `confidence`, `verified` — zobrazujú sa ako odznaky (neoverené YouTube OCR dáta žltý odznak, nízka confidence vedľa).
 - Publikum: slovensky hovoriaci záujemcovia o motorsport.
 
 ## Brand personality & voice
@@ -18,21 +17,19 @@
 ## Visual design & UX direction
 
 - Čistý tmavý motorsport dizajn: takmer čierna plocha, červený akcent.
-- Mapa ako fotografia s prekrývanými textovými štítkami namiesto SVG bodiek; farebné zvýraznenie aktívneho štítku podľa typu bodu.
-- Tabuľka s tieňom, tabuľkovo zarovnané časy; hover reakcia riadkov; expanzia na klik/klávesnicu (prístupnosť).
-- Vizuálne lišty na znázornenie rýchlostí v rozbalených detailoch.
-- Mobile-friendly úpravy.
-- Stav „Načítavam…" nesmie zaseknúť aplikáciu — pri chybe načítania jasná chybová hláška.
+- Tabuľka s tieňom, tabuľkovo zarovnané časy; karty okruhov s náhľadmi tratí.
+- Interakcie: hover reakcia riadkov, expanzia detailov na klik/klávesnicu (prístupnosť), klikateľné štítky zákrut na mape.
+- Mobile-friendly úpravy; vizuálne lišty pre rýchlosti v rozbalených detailoch.
+- Stav „Načítavam…" nesmie zaseknúť aplikáciu — pri chybe jasné chybové hlásenie.
 
 ## Decisions, constraints & rationale
 
-- Vite konfigurácia s `root: "src"`; dáta v `data/`, kód v `src/js/app.js`; logika mapy je samostatný modul.
-- Používateľ preferuje obrázky z repozitára pred generovanou SVG mapou a textové štítky namiesto bodiek — ponechať tento vzor pri ďalších úpravách mapy.
-- Chýbajúce dáta okruhu boli doplnené, aby sa predišlo zaseknutiu na načítacom stave; názov a podrobnosti sa dopĺňajú automaticky po načítaní JSON.
-- Chybový stav pri neúspešnom načítaní JSON je výslovne preferovaný pred nekonečným načítavaním.
-- Produkčný build prešiel bez chýb.
+- Vite konfigurácia s `root: "src"`; kód v `src/js/app.js`.
+- **Dôležité:** dáta aj obrázky musia byť v časti projektu, ktorú webový server skutočne servíruje (pozri `.bolt/prompt` pre aktuálne usporiadanie). Skorší problém: dáta v `data/` mimo servírovaného adresára spôsobovali 404, čím sa nezobrazovali náhľady máp ani detaily a hlásilo sa „dáta okruhu sa nepodarilo nájsť". Cesty pri načítaní boli aktualizované na servírované umiestnenie.
+- Chybový stav pri neúspešnom načítaní JSON je výslovne preferovaný pred nekonečným načítavaním; chýbajúce dáta sa dopĺňajú, aby appka nezaseknutá na načítaní.
+- Produkčný build prešiel bez chýb (vrátane overenia, že dáta aj obrázky máp sa dostanú do buildu).
 
 ## Open questions & assumptions
 
-- Predpoklad: dáta v `data/` sa budú dopĺňať/aktualizovať externe — načítanie musí byť odolné voči chýbajúcemu alebo poškodenému JSON; pole `mapImage` musí odrážať skutočné názvy súborov obrázkov.
-- Otvorené: či sa má rebríček rozšíriť o ďalšie okruhy nad rámec Slovakia Ring (podpora pre Most a Brno už v dátach/obrázkoch existuje).
+- Predpoklad: dáta sa budú dopĺňať/aktualizovať externe — načítanie musí byť odolné voči chýbajúcemu alebo poškodenému JSON.
+- Otvorené: rozšírenie rebríčkov o ďalšie okruhy nad rámec Slovakia Ring (karty okruhov naznačujú viacero tratí).

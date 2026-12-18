@@ -51,7 +51,7 @@ function loadTrackList() {
   return Promise.all(
     TRACKS.map(async (id) => {
       try {
-        const t = await fetchJson(`../data/tracks/${id}.json`);
+        const t = await fetchJson(`/data/tracks/${id}.json`);
         const card = els.cards.querySelector(`[data-track="${id}"]`);
         if (!card) return;
         card.querySelector("h3").textContent = t.name;
@@ -153,8 +153,8 @@ async function openTrack(id, cardEl) {
   if (state.track?.id === id) return;
   try {
     const [track, laps] = await Promise.all([
-      fetchJson(`../data/tracks/${id}.json`),
-      fetchJson(`../data/laps/${id}/youtube-derived.json`),
+      fetchJson(`/data/tracks/${id}.json`),
+      fetchJson(`/data/laps/${id}/youtube-derived.json`),
     ]);
     state.track = track;
     state.laps = laps;
